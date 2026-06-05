@@ -1418,13 +1418,11 @@ window.addEventListener('keydown', (event) => {
   if (event.key.toLowerCase() === 'v') {
     const primary = document.querySelector('.nflxmultisubs-primary-wrapper');
     const secondary = document.querySelector('.nflxmultisubs-subtitle-wrapper');
-
-    if (!primary || !secondary)
+    if (!primary || !secondary) {
       return;
+    }
 
-    const visible = (window.getComputedStyle(primary).visibility === 'visible') ||
-        (window.getComputedStyle(secondary).visibility === 'visible');
-
-    primary.style.visibility = secondary.style.visibility = (visible) ? 'hidden' : 'visible';
+    const visible = !(window.getComputedStyle(primary).visibility === 'visible')
+    primary.style.visibility = secondary.style.visibility = visible ? 'hidden' : 'visible';
   }
 }, true);
