@@ -1425,4 +1425,45 @@ window.addEventListener('keydown', (event) => {
     const visible = !(window.getComputedStyle(primary).visibility === 'visible')
     primary.style.visibility = secondary.style.visibility = visible ? 'hidden' : 'visible';
   }
+
+  // go back to last line
+  else if (event.key === ',') {
+    // get UI element
+    const videoPlayer = netflix.appContext.state.playerApp.getAPI().videoPlayer;
+    if (!videoPlayer || !videoPlayer.getAllPlayerSessionIds() || videoPlayer.getAllPlayerSessionIds().length === 0) {
+      return;
+    }
+    const player = videoPlayer.getVideoPlayerBySessionId(videoPlayer.getAllPlayerSessionIds()[0]);
+    if (!player) {
+      return;
+    }
+    const videoElem = document.querySelector('#appMountPoint video');
+    if (!videoElem) {
+      console.log('video elem not found');
+      return;
+    }
+
+    // get active secondary subtitle
+    const sub = gSubtitles.find(sub => sub.active);
+    if (!sub) {
+      console.log('no secondary subtitle is active');
+      return;
+    }
+
+    const seconds = Math.max(0, videoElem.currentTime - 0.4);
+
+    // find last subtitle
+    const lineBeginTimes = sub.lines.filter(line => (
+      (line.begin <= seconds) &&
+        ((seconds <= line.end) || (seconds - line.end <= 5))
+    )).map(line => line.begin).sort()
+
+    if (lineBeginTimes.length === 0) {
+      console.log('no recent subtitle found')
+      return;
+    }
+    const t = Math.max(0, lineBeginTimes[lineBeginTimes.length - 1] - 0.05);
+
+    player.seek(t * 1000);
+  }
 }, true);
